@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Figma to Elementor - Design Structure Guide</title>
+    <style>
+        :root {
+            --red: #c00022;
+            --black: #09090b;
+            --beige: #eae4cb;
+            --stroke-beige: #dad0a4;
+            --gray: #4a4a4a;
+            --white: #ffffff;
+            --bg: #fafaf8;
+            --code-bg: #1e1e2e;
+            --code-text: #cdd6f4;
+            --accent-green: #a6e3a1;
+            --accent-red: #f38ba8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--black);
+            line-height: 1.7;
+        }
+
+        /* Header */
+        .header {
+            background: var(--black);
+            color: var(--white);
+            padding: 60px 0 50px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -1.5px;
+            margin-bottom: 12px;
+        }
+        .header h1 span { color: var(--red); }
+        .header p {
+            font-size: 18px;
+            color: #a0a0a0;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .badge {
+            display: inline-block;
+            background: var(--red);
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* TOC */
+        .toc {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            padding: 32px;
+            margin: 40px auto;
+            max-width: 900px;
+        }
+        .toc h2 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gray);
+            margin-bottom: 16px;
+        }
+        .toc ol {
+            list-style: none;
+            counter-reset: toc;
+        }
+        .toc li {
+            counter-increment: toc;
+            margin-bottom: 8px;
+        }
+        .toc li::before {
+            content: counter(toc, decimal-leading-zero);
+            font-weight: 700;
+            color: var(--red);
+            margin-right: 12px;
+            font-size: 14px;
+        }
+        .toc a {
+            color: var(--black);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .toc a:hover { color: var(--red); }
+
+        /* Sections */
+        section {
+            margin: 48px 0;
+        }
+        section h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--red);
+            display: inline-block;
+        }
+        section h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 32px 0 12px;
+            color: var(--black);
+        }
+        section p, section li {
+            font-size: 16px;
+            color: var(--gray);
+            margin-bottom: 12px;
+        }
+        section ul, section ol {
+            padding-left: 24px;
+            margin-bottom: 16px;
+        }
+
+        /* Problems cards */
+        .problem-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin: 24px 0;
+        }
+        .problem-card {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-left: 4px solid var(--red);
+            border-radius: 8px;
+            padding: 20px 24px;
+        }
+        .problem-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--black);
+        }
+        .problem-card p {
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+        .problem-card .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tag-blocker { background: #fde8e8; color: #c00022; }
+        .tag-major { background: #fff3cd; color: #856404; }
+        .tag-minor { background: #d4edda; color: #155724; }
+
+        /* Code blocks */
+        pre {
+            background: var(--code-bg);
+            color: var(--code-text);
+            border-radius: 10px;
+            padding: 24px;
+            overflow-x: auto;
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 16px 0 24px;
+        }
+        code {
+            font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+            font-size: 13px;
+        }
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+            color: var(--red);
+        }
+        .code-comment { color: #6c7086; }
+        .code-good { color: var(--accent-green); }
+        .code-bad { color: var(--accent-red); }
+        .code-key { color: #89b4fa; }
+        .code-arrow { color: #f9e2af; }
+
+        /* Naming table */
+        .naming-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0 24px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #e5e5e5;
+        }
+        .naming-table th {
+            background: var(--black);
+            color: white;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 14px 20px;
+            text-align: left;
+        }
+        .naming-table td {
+            padding: 12px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: var(--gray);
+        }
+        .naming-table tr:last-child td { border-bottom: none; }
+        .naming-table td:first-child {
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-weight: 600;
+            color: var(--red);
+        }
+
+        /* Do / Don't */
+        .do-dont {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .do-box, .dont-box {
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .do-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+        .dont-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+        .do-box h4, .dont-box h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        .do-box h4 { color: #166534; }
+        .dont-box h4 { color: #991b1b; }
+        .do-box p, .dont-box p {
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        /* Tree structure */
+        .tree {
+            background: var(--code-bg);
+            color: var(--code-text);
+            border-radius: 10px;
+            padding: 28px;
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 2;
+            overflow-x: auto;
+            margin: 16px 0 24px;
+        }
+        .tree .folder { color: #f9e2af; }
+        .tree .widget { color: #89b4fa; }
+        .tree .decorator { color: #f38ba8; }
+        .tree .note { color: #6c7086; font-style: italic; }
+
+        /* Checklist */
+        .checklist {
+            background: white;
+            border: 2px solid var(--red);
+            border-radius: 12px;
+            padding: 32px;
+            margin: 24px 0;
+        }
+        .checklist h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--red);
+        }
+        .checklist ul {
+            list-style: none;
+            padding: 0;
+        }
+        .checklist li {
+            padding: 8px 0;
+            padding-left: 32px;
+            position: relative;
+            font-size: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .checklist li:last-child { border-bottom: none; }
+        .checklist li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 12px;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+        }
+
+        /* Tip boxes */
+        .tip {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            border-radius: 0 8px 8px 0;
+            padding: 16px 20px;
+            margin: 16px 0;
+        }
+        .tip strong { color: #1d4ed8; }
+        .tip p { margin-bottom: 0; font-size: 14px; }
+
+        .warning {
+            background: #fff7ed;
+            border-left: 4px solid #f97316;
+            border-radius: 0 8px 8px 0;
+            padding: 16px 20px;
+            margin: 16px 0;
+        }
+        .warning strong { color: #c2410c; }
+        .warning p { margin-bottom: 0; font-size: 14px; }
+
+        /* Rule cards */
+        .rule {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            padding: 24px;
+            margin: 16px 0;
+        }
+        .rule-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--red);
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        .rule h4 {
+            display: inline;
+            font-size: 18px;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--black);
+            color: #666;
+            text-align: center;
+            padding: 32px 0;
+            margin-top: 60px;
+            font-size: 14px;
+        }
+        .footer a { color: var(--red); text-decoration: none; }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 28px; }
+            .do-dont { grid-template-columns: 1fr; }
+            .naming-table { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="badge">Internal Guide</div>
+            <h1>Figma <span>&rarr;</span> Elementor<br>Design Structure Guide</h1>
+            <p>How to structure Figma files for accurate, automated conversion to Elementor pages using AI.</p>
+        </div>
+    </div>
+
+    <!-- TOC -->
+    <div class="container">
+        <div class="toc">
+            <h2>Table of Contents</h2>
+            <ol>
+                <li><a href="#problems">Problems We Encountered</a></li>
+                <li><a href="#naming">Layer Naming Convention</a></li>
+                <li><a href="#rules">6 Key Rules</a></li>
+                <li><a href="#tree">Example Page Structure</a></li>
+                <li><a href="#tokens">Design Token Reference</a></li>
+                <li><a href="#checklist">Pre-Handoff Checklist</a></li>
+            </ol>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="container">
+
+        <!-- Section 1: Problems -->
+        <section id="problems">
+            <h2>Problems We Encountered</h2>
+            <p>During real-world Figma-to-Elementor conversions using AI, these are the most common issues that reduce accuracy:</p>
+
+            <div class="problem-grid">
+                <div class="problem-card">
+                    <span class="tag tag-blocker">Blocker</span>
+                    <h4>1. Timeouts from Overly Complex Nodes</h4>
+                    <p>Decorative patterns built from <strong>hundreds of individual small shapes</strong> cause the Figma API to timeout. The node tree becomes so massive that entire sections can't be read.</p>
+                </div>
+
+                <div class="problem-card">
+                    <span class="tag tag-blocker">Blocker</span>
+                    <h4>2. Unnamed / Auto-Named Layers</h4>
+                    <p>Layer names like <span class="inline-code">Frame 2095585408</span> provide zero context. It's impossible to determine whether something is a container, heading, text block, button, or image.</p>
+                </div>
+
+                <div class="problem-card">
+                    <span class="tag tag-major">Major</span>
+                    <h4>3. Absolute Positioning Everywhere</h4>
+                    <p>Most sections used <span class="inline-code">layoutMode: "NONE"</span> (free positioning). Elementor uses flexbox, so layouts had to be reverse-engineered from pixel coordinates.</p>
+                </div>
+
+                <div class="problem-card">
+                    <span class="tag tag-major">Major</span>
+                    <h4>4. Mixed Text Styles in Single Nodes</h4>
+                    <p>"WELCOME TO <span style="color:#c00022;font-weight:700">OUR BRAND</span>" has two colors in one text node. In Elementor, this requires inline HTML &mdash; hard to detect programmatically.</p>
+                </div>
+
+                <div class="problem-card">
+                    <span class="tag tag-minor">Minor</span>
+                    <h4>5. Decorative vs Content Elements</h4>
+                    <p>No way to distinguish decorative patterns (checkerboard, scalloped borders) from actual content. Time was wasted parsing decorative squares as layout elements.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Naming Convention -->
+        <section id="naming">
+            <h2>Layer Naming Convention</h2>
+            <p>Use a <strong>Type/Name</strong> prefix system so the AI knows exactly which Elementor widget to use for each layer.</p>
+
+            <table class="naming-table">
+                <thead>
+                    <tr>
+                        <th>Figma Layer Prefix</th>
+                        <th>Elementor Widget</th>
+                        <th>When to Use</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Section/</td>
+                        <td>Container (full-width)</td>
+                        <td>Top-level page sections</td>
+                    </tr>
+                    <tr>
+                        <td>Container/</td>
+                        <td>Container (boxed)</td>
+                        <td>Content wrappers inside sections</td>
+                    </tr>
+                    <tr>
+                        <td>Heading/</td>
+                        <td>Heading widget</td>
+                        <td>All titles, subtitles, headings</td>
+                    </tr>
+                    <tr>
+                        <td>Text/</td>
+                        <td>Text Editor widget</td>
+                        <td>Paragraphs, descriptions, body text</td>
+                    </tr>
+                    <tr>
+                        <td>Button/</td>
+                        <td>Button widget</td>
+                        <td>CTA buttons, links styled as buttons</td>
+                    </tr>
+                    <tr>
+                        <td>Image/</td>
+                        <td>Image widget</td>
+                        <td>Photos, illustrations, icons</td>
+                    </tr>
+                    <tr>
+                        <td>Icon/</td>
+                        <td>Icon widget</td>
+                        <td>Standalone icons</td>
+                    </tr>
+                    <tr>
+                        <td>IconList/</td>
+                        <td>Icon List widget</td>
+                        <td>Lists with icons/bullets</td>
+                    </tr>
+                    <tr>
+                        <td>Form/</td>
+                        <td>Form widget</td>
+                        <td>Input fields, forms, email capture</td>
+                    </tr>
+                    <tr>
+                        <td>Divider/</td>
+                        <td>Divider widget</td>
+                        <td>Horizontal lines, separators</td>
+                    </tr>
+                    <tr>
+                        <td>Spacer/</td>
+                        <td>Spacer widget</td>
+                        <td>Vertical spacing elements</td>
+                    </tr>
+                    <tr>
+                        <td>Video/</td>
+                        <td>Video widget</td>
+                        <td>Embedded videos</td>
+                    </tr>
+                    <tr>
+                        <td>Nav/</td>
+                        <td>Nav Menu widget</td>
+                        <td>Navigation menus</td>
+                    </tr>
+                    <tr>
+                        <td>Decorative/</td>
+                        <td>Image widget (exported flat)</td>
+                        <td>Patterns, borders, ornaments</td>
+                    </tr>
+                    <tr>
+                        <td>Testimonial/</td>
+                        <td>Testimonial widget</td>
+                        <td>Quotes with attribution</td>
+                    </tr>
+                    <tr>
+                        <td>SocialIcons/</td>
+                        <td>Social Icons widget</td>
+                        <td>Social media icon rows</td>
+                    </tr>
+                    <tr>
+                        <td>StarRating/</td>
+                        <td>Star Rating widget</td>
+                        <td>Ratings display</td>
+                    </tr>
+                    <tr>
+                        <td>Counter/</td>
+                        <td>Counter widget</td>
+                        <td>Animated numbers / stats</td>
+                    </tr>
+                    <tr>
+                        <td>ProgressBar/</td>
+                        <td>Progress Bar widget</td>
+                        <td>Skill bars, progress indicators</td>
+                    </tr>
+                    <tr>
+                        <td>Tabs/</td>
+                        <td>Tabs widget</td>
+                        <td>Tabbed content panels</td>
+                    </tr>
+                    <tr>
+                        <td>Accordion/</td>
+                        <td>Accordion widget</td>
+                        <td>FAQ, expandable sections</td>
+                    </tr>
+                    <tr>
+                        <td>GoogleMap/</td>
+                        <td>Google Maps widget</td>
+                        <td>Embedded maps</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="tip">
+                <p><strong>Tip:</strong> The name after the slash should be descriptive. <span class="inline-code">Heading/PageTitle</span> is better than <span class="inline-code">Heading/H1</span>.</p>
+            </div>
+        </section>
+
+        <!-- Section 3: Key Rules -->
+        <section id="rules">
+            <h2>6 Key Rules</h2>
+
+            <div class="rule">
+                <span class="rule-number">1</span>
+                <h4>Always Use Auto Layout (Not Absolute Positioning)</h4>
+                <p style="margin-top:12px;">Auto Layout maps directly to Elementor's flexbox containers. Free positioning requires guesswork.</p>
+                <div class="do-dont">
+                    <div class="do-box">
+                        <h4>DO</h4>
+                        <p>Auto Layout: Row or Column</p>
+                        <p>Set gap, padding, alignment</p>
+                        <p>Use fill, hug, fixed sizing</p>
+                    </div>
+                    <div class="dont-box">
+                        <h4>DON'T</h4>
+                        <p>Free-positioned frames</p>
+                        <p>Manual x/y coordinates</p>
+                        <p>Overlapping elements without purpose</p>
+                    </div>
+                </div>
+                <pre><span class="code-comment">/* What the AI reads from Figma */</span>
+
+<span class="code-good">// Auto Layout &rarr; Clean flexbox mapping</span>
+<span class="code-key">layoutMode:</span> <span class="code-good">"HORIZONTAL"</span>    <span class="code-arrow">&rarr;</span>  flex_direction: "row"
+<span class="code-key">layoutMode:</span> <span class="code-good">"VERTICAL"</span>      <span class="code-arrow">&rarr;</span>  flex_direction: "column"
+<span class="code-key">itemSpacing:</span> <span class="code-good">24</span>             <span class="code-arrow">&rarr;</span>  flex_gap: 24px
+<span class="code-key">paddingTop:</span> <span class="code-good">60</span>             <span class="code-arrow">&rarr;</span>  padding-top: 60px
+
+<span class="code-bad">// Absolute &rarr; Guesswork</span>
+<span class="code-key">layoutMode:</span> <span class="code-bad">"NONE"</span>          <span class="code-arrow">&rarr;</span>  ??? (must reverse-engineer layout)</pre>
+            </div>
+
+            <div class="rule">
+                <span class="rule-number">2</span>
+                <h4>Flatten Decorative Elements into Single Images</h4>
+                <p style="margin-top:12px;">Patterns, borders, and ornamental elements should be a single exportable asset &mdash; not hundreds of individual nodes.</p>
+                <div class="do-dont">
+                    <div class="do-box">
+                        <h4>DO</h4>
+                        <p>One frame named <span class="inline-code">Decorative/Checkerboard</span></p>
+                        <p>Flatten selection (Ctrl+E)</p>
+                        <p>Mark for export as PNG/SVG</p>
+                    </div>
+                    <div class="dont-box">
+                        <h4>DON'T</h4>
+                        <p>200 individual 60px squares</p>
+                        <p>Nested frames for each tile</p>
+                        <p>Unflatten decorative vectors</p>
+                    </div>
+                </div>
+                <div class="warning">
+                    <p><strong>Why this matters:</strong> Decorative patterns with 200+ individual nodes cause API timeouts and make entire sections unreadable. One flattened image replaces hundreds of nodes.</p>
+                </div>
+            </div>
+
+            <div class="rule">
+                <span class="rule-number">3</span>
+                <h4>Split Multi-Color Text into Separate Nodes</h4>
+                <p style="margin-top:12px;">When a heading has two or more colors, split it into separate text layers so each can be mapped to its own Elementor widget with distinct styling.</p>
+                <div class="do-dont">
+                    <div class="do-box">
+                        <h4>DO</h4>
+                        <p><span class="inline-code">Heading/FoundationTitle</span></p>
+                        <p>"WELCOME TO"</p>
+                        <p><span class="inline-code">Heading/BrandName</span></p>
+                        <p style="color:#c00022;font-weight:700">"OUR BRAND"</p>
+                    </div>
+                    <div class="dont-box">
+                        <h4>DON'T</h4>
+                        <p>Single text node with mixed fills:</p>
+                        <p>"WELCOME TO <span style="color:#c00022">OUR BRAND</span>"</p>
+                        <p style="font-size:12px;color:#999;margin-top:4px;">(Figma shows it fine, but the API returns <span class="inline-code">fontSize: "mixed"</span>)</p>
+                    </div>
+                </div>
+                <div class="tip">
+                    <p><strong>Alternative:</strong> If you must keep mixed styles in one text node, add a description annotation noting which words change color. For example: <span class="inline-code">#color-split: "OUR BRAND" = #c00022</span></p>
+                </div>
+            </div>
+
+            <div class="rule">
+                <span class="rule-number">4</span>
+                <h4>Use Consistent Content Width Markers</h4>
+                <p style="margin-top:12px;">Every section should have a clear full-width outer frame and a boxed inner container with the content max-width.</p>
+                <pre><span class="code-comment">/* Correct structure */</span>
+
+<span class="folder">Section/Hero</span>               <span class="code-comment">&larr; Full width (1920px)</span>
+  <span class="folder">Container/HeroContent</span>    <span class="code-comment">&larr; Boxed (1280px, centered)</span>
+    <span class="widget">Heading/Title</span>
+    <span class="widget">Text/Description</span>
+    <span class="widget">Button/CTA</span></pre>
+                <p>The <strong>Section</strong> frame should be the full viewport width (e.g., 1920px) and holds the background color. The <strong>Container</strong> inside it should be the content width (e.g., 1280px) and be centered with Auto Layout.</p>
+            </div>
+
+            <div class="rule">
+                <span class="rule-number">5</span>
+                <h4>Add Description Annotations for Special Behaviors</h4>
+                <p style="margin-top:12px;">Use Figma's built-in description field or a text layer prefixed with <span class="inline-code">#notes:</span> for information that isn't visible in the design but affects implementation.</p>
+                <pre><span class="code-comment">/* Examples of useful annotations */</span>
+
+<span class="code-key">Button/CTAButton</span>
+  Description: <span class="code-good">"link: /own-a-machine, target: _self, style: pill"</span>
+
+<span class="code-key">Image/Airplane</span>
+  Description: <span class="code-good">"export-as: png, wp-upload: true"</span>
+
+<span class="code-key">Container/QuoteCard</span>
+  Description: <span class="code-good">"border: 3px solid #c00022, border-radius: 36px"</span>
+
+<span class="code-key">Form/EmailCapture</span>
+  Description: <span class="code-good">"placeholder: Enter your email, action: newsletter-signup"</span></pre>
+            </div>
+
+            <div class="rule">
+                <span class="rule-number">6</span>
+                <h4>Group Responsive Variants Together</h4>
+                <p style="margin-top:12px;">If you have tablet/mobile versions, use a consistent naming suffix so the AI can map responsive breakpoints.</p>
+                <pre><span class="code-comment">/* Responsive naming convention */</span>
+
+<span class="folder">Section/Hero--Desktop</span>     <span class="code-comment">&larr; 1920px (primary)</span>
+<span class="folder">Section/Hero--Tablet</span>      <span class="code-comment">&larr; 768px</span>
+<span class="folder">Section/Hero--Mobile</span>      <span class="code-comment">&larr; 375px</span></pre>
+                <div class="tip">
+                    <p><strong>Tip:</strong> The desktop version is always the primary source. Tablet and mobile variants are used to override specific Elementor responsive settings (font sizes, padding, visibility, stacking direction).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Example Tree -->
+        <section id="tree">
+            <h2>Example Page Structure</h2>
+            <p>Here's an ideal Figma layer structure for a typical landing page:</p>
+
+            <div class="tree">
+<span class="folder">Section/Hero</span>                              <span class="note"># bg: #ffffff, full-width</span>
+  <span class="folder">Container/HeroContent</span>                   <span class="note"># 1280px, Auto Layout: Row</span>
+    <span class="folder">Container/HeroLeft</span>                    <span class="note"># Auto Layout: Column, gap: 24px</span>
+      <span class="widget">Heading/MainTitle</span>                   <span class="note"># "Your Main Headline Here"</span>
+      <span class="widget">Text/Subtitle</span>                       <span class="note"># Supporting description text</span>
+      <span class="folder">Container/HeroButtons</span>               <span class="note"># Auto Layout: Row, gap: 12px</span>
+        <span class="widget">Button/PrimaryCTA</span>                 <span class="note"># "Get Started"</span>
+        <span class="widget">Button/SecondaryCTA</span>               <span class="note"># "Learn More"</span>
+    <span class="folder">Container/HeroRight</span>
+      <span class="widget">Image/HeroImage</span>                     <span class="note"># export-as: png</span>
+
+<span class="folder">Section/Features</span>                          <span class="note"># bg: #f5f5f5</span>
+  <span class="folder">Container/FeaturesContent</span>               <span class="note"># 1280px, Auto Layout: Column, gap: 48px</span>
+    <span class="widget">Heading/SectionTitle</span>                  <span class="note"># "Why Choose Us"</span>
+    <span class="widget">Text/SectionSubtitle</span>                  <span class="note"># Brief intro text</span>
+    <span class="folder">Container/FeatureGrid</span>                 <span class="note"># Auto Layout: Row, gap: 32px, wrap</span>
+      <span class="folder">Container/FeatureCard1</span>              <span class="note"># Auto Layout: Column, gap: 16px</span>
+        <span class="widget">Icon/FeatureIcon</span>                  <span class="note"># 48px icon</span>
+        <span class="widget">Heading/FeatureTitle</span>              <span class="note"># "Feature Name"</span>
+        <span class="widget">Text/FeatureDescription</span>           <span class="note"># Feature details</span>
+      <span class="folder">Container/FeatureCard2</span>              <span class="note"># Same structure as Card1</span>
+      <span class="folder">Container/FeatureCard3</span>              <span class="note"># Same structure as Card1</span>
+
+<span class="folder">Section/Testimonial</span>                       <span class="note"># bg: primary color</span>
+  <span class="decorator">Decorative/TopBorder</span>                   <span class="note"># FLATTEN to single image</span>
+  <span class="folder">Container/TestimonialCard</span>               <span class="note"># rounded: 36px, bg: #ffffff</span>
+    <span class="folder">Container/TestimonialContent</span>          <span class="note"># Auto Layout: Row</span>
+      <span class="folder">Container/QuoteLeft</span>                 <span class="note"># Auto Layout: Column, gap: 24px</span>
+        <span class="widget">Image/QuoteIcon</span>                   <span class="note"># opacity: 15%</span>
+        <span class="widget">Text/QuoteBody</span>                    <span class="note"># The testimonial text</span>
+        <span class="folder">Container/AuthorInfo</span>              <span class="note"># Auto Layout: Row, gap: 18px</span>
+          <span class="widget">Image/AuthorPhoto</span>               <span class="note"># 90px circle</span>
+          <span class="folder">Container/AuthorText</span>            <span class="note"># Auto Layout: Column</span>
+            <span class="widget">Heading/AuthorName</span>            <span class="note"># "Jane Doe"</span>
+            <span class="widget">Text/AuthorTitle</span>              <span class="note"># "CEO, Company Name"</span>
+      <span class="folder">Container/QuoteRight</span>
+        <span class="widget">Image/ProductPhoto</span>               <span class="note"># Product or brand image</span>
+  <span class="decorator">Decorative/BottomPattern</span>               <span class="note"># FLATTEN to single image</span>
+
+<span class="folder">Section/CTA</span>                               <span class="note"># bg: secondary color</span>
+  <span class="folder">Container/CTAContent</span>                    <span class="note"># 1280px, Auto Layout: Row</span>
+    <span class="folder">Container/CTALeft</span>                     <span class="note"># Auto Layout: Column, gap: 24px</span>
+      <span class="widget">Heading/CTATitle</span>                    <span class="note"># Main CTA headline</span>
+      <span class="widget">Text/CTADescription</span>                 <span class="note"># Supporting text</span>
+      <span class="widget">Button/CTAButton</span>                    <span class="note"># "Get Started Now"</span>
+    <span class="folder">Container/CTARight</span>
+      <span class="widget">Image/CTAImage</span>                      <span class="note"># Supporting visual</span>
+  <span class="decorator">Decorative/BottomPattern</span>               <span class="note"># FLATTEN to single image</span>
+
+<span class="folder">Section/Footer</span>                            <span class="note"># bg: #ffffff, padding-top: 60px</span>
+  <span class="folder">Container/FooterCard</span>                    <span class="note"># styled card wrapper</span>
+    <span class="widget">Image/Logo</span>                            <span class="note"># Brand logo, centered</span>
+    <span class="widget">Heading/FooterTagline</span>                 <span class="note"># Brand tagline or slogan</span>
+    <span class="folder">Container/Newsletter</span>                  <span class="note"># Auto Layout: Row</span>
+      <span class="folder">Container/NewsletterText</span>            <span class="note"># Auto Layout: Column</span>
+        <span class="widget">Heading/NewsletterTitle</span>           <span class="note"># "Join Our Newsletter"</span>
+        <span class="widget">Text/NewsletterSubtitle</span>           <span class="note"># "Stay up to date..."</span>
+      <span class="folder">Container/NewsletterForm</span>            <span class="note"># Auto Layout: Row, gap: 10px</span>
+        <span class="widget">Form/EmailInput</span>                   <span class="note"># placeholder: "Enter your email"</span>
+        <span class="widget">Button/Subscribe</span>                  <span class="note"># "Subscribe"</span>
+    <span class="widget">Divider/Separator</span>                     <span class="note"># 1px divider</span>
+    <span class="folder">Container/NavLinks</span>                    <span class="note"># Auto Layout: Row, space-between</span>
+      <span class="widget">Nav/FooterMenu</span>                      <span class="note"># Home, About, Services, Blog, Contact</span>
+    <span class="decorator">Decorative/BottomPattern</span>            <span class="note"># FLATTEN to single image</span>
+  <span class="folder">Container/BottomBar</span>                     <span class="note"># 1280px, Auto Layout: Row, space-between</span>
+    <span class="folder">Container/LegalLinks</span>                  <span class="note"># Auto Layout: Row, gap: 20px</span>
+      <span class="widget">Text/LegalLink1</span>                     <span class="note"># "Privacy Policy"</span>
+      <span class="widget">Text/LegalLink2</span>                     <span class="note"># "Terms of Service"</span>
+      <span class="widget">Text/LegalLink3</span>                     <span class="note"># "Cookie Policy"</span>
+    <span class="widget">Text/Copyright</span>                        <span class="note"># "2026 &copy; Company Name"</span>
+            </div>
+        </section>
+
+        <!-- Section 5: Design Tokens -->
+        <section id="tokens">
+            <h2>Design Token Reference</h2>
+            <p>Use Figma variables or a consistent naming scheme for these tokens so the AI can map them to Elementor's global styles.</p>
+
+            <h3>Colors</h3>
+            <p>Define your brand colors as Figma variables using a consistent naming convention:</p>
+            <table class="naming-table">
+                <thead>
+                    <tr>
+                        <th>Variable Name</th>
+                        <th>Example Value</th>
+                        <th>Usage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>--primary-color</td>
+                        <td><span style="display:inline-block;width:14px;height:14px;background:#2563eb;border-radius:3px;vertical-align:middle;margin-right:8px;"></span>#2563eb</td>
+                        <td>Primary brand color, CTA buttons, links</td>
+                    </tr>
+                    <tr>
+                        <td>--secondary-color</td>
+                        <td><span style="display:inline-block;width:14px;height:14px;background:#7c3aed;border-radius:3px;vertical-align:middle;margin-right:8px;"></span>#7c3aed</td>
+                        <td>Accent color, secondary buttons, highlights</td>
+                    </tr>
+                    <tr>
+                        <td>--text-color</td>
+                        <td><span style="display:inline-block;width:14px;height:14px;background:#09090b;border-radius:3px;vertical-align:middle;margin-right:8px;"></span>#09090b</td>
+                        <td>Body text, headings</td>
+                    </tr>
+                    <tr>
+                        <td>--text-muted</td>
+                        <td><span style="display:inline-block;width:14px;height:14px;background:#6b7280;border-radius:3px;vertical-align:middle;margin-right:8px;"></span>#6b7280</td>
+                        <td>Subtitles, secondary text, captions</td>
+                    </tr>
+                    <tr>
+                        <td>--bg-color</td>
+                        <td><span style="display:inline-block;width:14px;height:14px;background:#ffffff;border-radius:3px;vertical-align:middle;margin-right:8px;border:1px solid #ddd"></span>#ffffff</td>
+                        <td>Page background, card backgrounds</td>
+                    </tr>
+                    <tr>
+                        <td>--bg-alt</td>
+                        <td><span style="display:inline-block;width:14px;height:14px;background:#f5f5f5;border-radius:3px;vertical-align:middle;margin-right:8px;border:1px solid #ddd"></span>#f5f5f5</td>
+                        <td>Alternate section backgrounds</td>
+                    </tr>
+                    <tr>
+                        <td>--border-color</td>
+                        <td><span style="display:inline-block;width:14px;height:14px;background:#e5e7eb;border-radius:3px;vertical-align:middle;margin-right:8px;"></span>#e5e7eb</td>
+                        <td>Dividers, borders, card outlines</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="tip">
+                <p><strong>Tip:</strong> Use Figma's built-in <strong>Variables</strong> feature (not just local styles) so the AI can read the variable names directly from the API. Name them exactly as shown above &mdash; the <span class="inline-code">--prefix</span> convention maps cleanly to CSS custom properties and Elementor global colors.</p>
+            </div>
+
+            <h3>Typography</h3>
+            <p>Document your font stack with clear roles. Use Figma text styles named to indicate purpose:</p>
+            <table class="naming-table">
+                <thead>
+                    <tr>
+                        <th>Text Style Name</th>
+                        <th>Use Case</th>
+                        <th>Typical Properties</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Display/Large</td>
+                        <td>Hero headlines, large display text</td>
+                        <td>48-120px, bold, tight tracking</td>
+                    </tr>
+                    <tr>
+                        <td>Display/Medium</td>
+                        <td>Section headings</td>
+                        <td>36-48px, bold or semibold</td>
+                    </tr>
+                    <tr>
+                        <td>Heading/H3</td>
+                        <td>Card titles, subsection headings</td>
+                        <td>24-32px, semibold</td>
+                    </tr>
+                    <tr>
+                        <td>Body/Regular</td>
+                        <td>Paragraphs, descriptions</td>
+                        <td>16-18px, regular weight, 1.6 line-height</td>
+                    </tr>
+                    <tr>
+                        <td>Body/Small</td>
+                        <td>Captions, fine print, labels</td>
+                        <td>12-14px, regular or medium</td>
+                    </tr>
+                    <tr>
+                        <td>Button/Label</td>
+                        <td>Button text, CTA labels</td>
+                        <td>14-18px, medium or semibold</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Section 6: Checklist -->
+        <section id="checklist">
+            <h2>Pre-Handoff Checklist</h2>
+            <p>Run through this before handing off any Figma page for Elementor conversion:</p>
+
+            <div class="checklist">
+                <h3>Before You Hand Off</h3>
+                <ul>
+                    <li>All sections use Auto Layout (no absolute positioning)</li>
+                    <li>All layers follow the <span class="inline-code">Type/Name</span> naming convention</li>
+                    <li>No unnamed frames (<span class="inline-code">Frame 2095585408</span> etc.)</li>
+                    <li>Decorative patterns are flattened to single exportable images</li>
+                    <li>Multi-color text is split into separate text nodes</li>
+                    <li>Content width is clear (full-width Section &rarr; boxed Container)</li>
+                    <li>All images are marked for export (PNG/SVG/WebP)</li>
+                    <li>Button links and form actions are noted in descriptions</li>
+                    <li>Figma color variables match the design token names</li>
+                    <li>Responsive variants are labeled with <span class="inline-code">--Desktop</span>, <span class="inline-code">--Tablet</span>, <span class="inline-code">--Mobile</span> suffixes</li>
+                </ul>
+            </div>
+
+            <div class="tip">
+                <p><strong>Result:</strong> Following these guidelines will significantly improve the accuracy of AI-powered Figma-to-Elementor conversion, reducing manual adjustments from hours to minutes.</p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="container">
+            <p>Figma &rarr; Elementor Design Structure Guide &mdash; Created by <a href="https://kasandz.com">Kasandz</a></p>
+            <p style="margin-top:8px;">Last updated: April 2026</p>
+        </div>
+    </div>
+
+</body>
+</html>
